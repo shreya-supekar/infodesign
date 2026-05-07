@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Record of Rising</title>
+  <style>
+    :root {
+      --bg-color-day: #cb3b17; /* Vermilion */
+      --bg-color-night: #121520; /* Deep Sleep Blue */
+      --tray-outer: #3a3a3a;
+      --tray-inner: #1a1a1a;
+      --text-color: #f4e4c1;
+      --crust-color: #c46c19;
+      --crust-dark: #8b4a16;
+      --dough-color: #eaddc5;
+      --crumb-color: #fce1ae;
+    }
+
+    * { box-sizing: border-box; }
+    
+    body {
+      margin: 0;
+      overflow-x: hidden;
+      background-color: var(--bg-color-day);
+      color: var(--text-color);
+      font-family: 'Courier New', Courier, monospace;
+      font-weight: 700;
+      text-transform: uppercase;
+      transition: background-color 1.5s ease;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    @media (pointer: fine) { * { cursor: none !important; } }
+    
+    body.night-mode { background-color: var(--bg-color-night); }
+    .interactive { cursor: pointer; }
+
+    /* BACKGROUND PROPS */
+    #bakery-bg {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0; overflow: hidden;
+    }
+
+    .bg-prop {
+      position: absolute; stroke: rgba(244, 228, 193, 0.15); fill: none; stroke-width: 4;
+    }
+    
+    body.night-mode .bg-prop { stroke: rgba(79, 172, 254, 0.15); }
+
+    #prop-bowl { top: 5%; left: 5%; width: 300px; height: 300px; transform: rotate(-15deg); }
+    #prop-whisk { bottom: 10%; right: 8%; width: 200px; height: 200px; transform: rotate(30deg); }
+    #prop-eggs { top: 15%; right: 12%; width: 150px; height: 150px; transform: rotate(10deg); }
+
+    /* LANDING SCREEN OVERLAY */
+    #landing-screen {
+      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+      background: var(--bg-color-night); color: var(--text-color);
+      z-index: 10000; display: flex; flex-direction: column;
+      justify-content: center; align-items: center; padding: 2rem;
+      text-align: center; transition: opacity 1s ease, visibility 1s ease;
+      overflow-y: auto;
+    }
+
+    #landing-screen h1 {
+      font-size: clamp(2rem, 5vw, 4rem); letter-spacing: 0.1em;
+      margin-bottom: 1rem; border-bottom: 4px solid var(--text-color);
+      padding-bottom: 1rem;
+    }
+
+    #landing-screen p {
+      font-size: clamp(1rem, 2vw, 1.2rem); max-width: 800px; line-height: 1.6;
+      margin-bottom: 3rem; text-transform: none; font-weight: 400;
+    }
+
+    #start-btn {
+      background: transparent; border: 2px solid var(--text-color);
+      color: var(--text-color); padding: 1rem 3rem; font-size: 1.5rem;
+      font-family: inherit; font-weight: bold; letter-spacing: 0.1em;
+      border-radius: 50px; transition: all 0.3s; cursor: pointer;
+    }
+
+    #start-btn:hover { background: var(--text-color); color: var(--bg-color-night); }
+
+    /* HEADER */
+    header {
+      width: 100%; padding: 1.5rem 2rem; display: flex;
+      justify-content: space-between; align-items: center;
+      z-index: 100; flex-wrap: wrap; gap: 1rem;
+    }
+
+    .title { font-size: 1.2rem; letter-spacing: 0.1em; }
+
+    #prove-toggle {
+      background: transparent; border: 2px solid var(--text-color);
+      color: var(--text-color); padding: 0.8rem 1.5rem;
+      font-family: inherit; font-weight: bold; font-size: 1rem;
+      border-radius: 30px; transition: all 0.3s ease; display: flex;
+      align-items: center; gap: 10px; cursor: pointer;
+    }
+    
+    #prove-toggle:hover { background: var(--text-color); color: var(--bg-color-day); }
+    body.night-mode #prove-toggle:hover { color: var(--bg-color-night); }
+
+    .status-dot {
+      width: 10px; height: 10px; background: #ffcc00;
+      border-radius: 50%; display: inline-block; transition: all 0.5s ease;
+    }
+    body.night-mode .status-dot { background: #4facfe; box-shadow: 0 0 10px #4facfe; }
+
+    /* SVG VIEWPORT */
+    #tray-viewport {
+      flex-grow: 1; display: flex; flex-direction: column; align-items: center;
+      width: 100%; padding: 0 2rem 2vh 2rem; max-width: 1200px; z-index: 10;
+    }
+
+    #baking-tray {
+      max-height: 70vh; width: 100%;
+      filter: drop-shadow(0 25px 40px rgba(0,0,0,0.4)); transition: filter 1.5s ease;
+    }
+
+    body.night-mode #baking-tray { filter: drop-shadow(0 25px 40px rgba(0,0,0,0.9)); }
+
+    /* LEGEND */
+    #legend {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem;
+      margin-top: 1.5rem; padding: 1rem 2rem; border: 1px solid rgba(244, 228, 193, 0.3);
+      border-radius: 50px; font-size: 0.9rem; letter-spacing: 0.05em;
+      background: rgba(0,0,0,0.1); backdrop-filter: blur(5px);
+    }
+    
+    .legend-item { display: flex; align-items: center; gap: 8px; }
+    .legend-icon { width: 20px; height: 20px; }
+    .legend-icon svg { width: 100%; height: 100%; fill: var(--crust-color); }
+    .legend-icon.missed { border: 2px dashed #fff; border-radius: 50%; background: transparent;}
+
+    /* MACRO ZOOM MODAL */
+    #zoom-modal {
+      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+      background: rgba(18, 21, 32, 0.95); backdrop-filter: blur(10px);
+      z-index: 5000; display: flex; opacity: 0; visibility: hidden;
+      flex-direction: row; justify-content: center; align-items: center; padding: 4rem;
+    }
+
+    #zoom-modal.active { opacity: 1; visibility: visible; }
+
+    #zoom-close {
+      position: absolute; top: 2rem; right: 2rem; background: transparent;
+      border: 2px solid var(--text-color); color: var(--text-color);
+      width: 50px; height: 50px; border-radius: 50%; font-size: 2rem;
+      display: flex; justify-content: center; align-items: center;
+      transition: all 0.3s; cursor: pointer; z-index: 5010;
+    }
+    #zoom-close:hover { background: var(--text-color); color: #1a1a1a; }
+
+    #zoom-bread-container { flex: 1; height: 100%; display: flex; justify-content: center; align-items: center; }
+    #macro-bread-svg { width: 100%; max-width: 500px; height: 100%; overflow: visible; }
+
+    /* Info Panel inside Modal */
+    #zoom-info-panel {
+      flex: 1; max-width: 600px; color: var(--text-color); display: flex;
+      flex-direction: column; gap: 1.5rem; padding-left: 4rem;
+      border-left: 1px solid rgba(244, 228, 193, 0.2);
+    }
+
+    .zi-header { display: flex; justify-content: space-between; align-items: flex-start; }
+    .zi-day { font-size: 4rem; margin: 0; line-height: 1; color: var(--crust-color);}
+    .zi-stick-figure { width: 100px; height: 100px; }
+    
+    .rating-badge {
+      padding: 1rem; border: 2px solid; border-radius: 12px; font-size: 1.5rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; margin-top: 1rem; background: rgba(0,0,0,0.5);
+    }
+    .rating-badge.buy { color: #84e89f; border-color: #84e89f; }
+    .rating-badge.caution { color: #f5da71; border-color: #f5da71; }
+    .rating-badge.nobuy { color: #ff8c8c; border-color: #ff8c8c; }
+
+    .zi-term { font-size: 1.5rem; font-weight: bold; border-bottom: 1px solid; padding-bottom: 0.5rem;}
+    .zi-crumb-spec { font-size: 1.2rem; font-style: italic; opacity: 0.8; color: #fce1ae;}
+    .zi-text { font-size: 1.2rem; line-height: 1.6; font-weight: normal;}
+
+    @media (max-width: 900px) {
+      #zoom-modal { flex-direction: column; padding: 2rem 1.5rem; justify-content: flex-start; overflow-y: auto; }
+      #zoom-bread-container { flex: none; height: 35vh; width: 100%; margin-top: 3rem; }
+      #zoom-info-panel { flex: none; padding-left: 0; border-left: none; border-top: 1px solid rgba(244, 228, 193, 0.2); padding-top: 1.5rem; margin-top: 1rem; }
+      .zi-header { align-items: center; }
+      .zi-day { font-size: 2.5rem; }
+      .zi-stick-figure { width: 80px; height: 80px; }
+      .rating-badge { padding: 0.8rem; font-size: 1.2rem; }
+    }
+
+    #custom-cursor { 
+      position: fixed; pointer-events: none; z-index: 99999; top: 0; left: 0;
+      transform: translate(-10px, -10px); display: none;
+    }
+    @media (pointer: fine) { #custom-cursor { display: block; } }
+    
+    .mitt-body { fill: #f4e4c1; transition: fill 0.3s; stroke: #1a1a1a; stroke-width: 2; }
+    .mitt-cuff { fill: var(--bg-color-day); transition: fill 0.3s; stroke: #1a1a1a; stroke-width: 2; }
+    body.night-mode .mitt-body { fill: #4facfe; }
+    body.night-mode .mitt-cuff { fill: var(--bg-color-night); border: 1px solid white;}
+  </style>
+</head>
+<body>
+
+  <div id="bakery-bg">
+    <svg id="prop-bowl" class="bg-prop" viewBox="0 0 100 100"><path d="M 10,40 C 10,90 90,90 90,40 Z"/><ellipse cx="50" cy="40" rx="40" ry="10" /></svg>
+    <svg id="prop-whisk" class="bg-prop" viewBox="0 0 100 100"><path d="M 50,80 L 50,100 M 45,80 L 45,100 M 55,80 L 55,100" stroke-width="6"/><ellipse cx="50" cy="40" rx="20" ry="40" /><ellipse cx="50" cy="40" rx="10" ry="40" /></svg>
+    <svg id="prop-eggs" class="bg-prop" viewBox="0 0 100 100"><ellipse cx="30" cy="50" rx="15" ry="20" transform="rotate(-20 30 50)"/><ellipse cx="70" cy="60" rx="15" ry="20" transform="rotate(30 70 60)"/><ellipse cx="50" cy="30" rx="15" ry="20" transform="rotate(70 50 30)"/></svg>
+  </div>
+
+  <div id="landing-screen">
+    <h1>A RECORD OF RISING</h1>
+    <p>A 25-day autoethnographic observation of human behavior at rest.<br><br>
+    The bedroom is one of the few spaces where behavior is unedited and largely unconscious. A sleeping body and a proving dough are doing the same thing — resting, and in that rest, becoming. Neither chooses its position. Both are shaped by conditions they cannot see.<br><br>
+    How they rest determines what they rise into.<br>Each loaf on this tray is a morning. The form it took is the data.</p>
+    <button id="start-btn">ENTER BAKERY</button>
+  </div>
+
+  <!-- MACRO ZOOM MODAL -->
+  <div id="zoom-modal">
+    <button id="zoom-close">&times;</button>
+    <div id="zoom-bread-container">
+      <svg id="macro-bread-svg" viewBox="-150 -180 300 360">
+        <defs>
+          <filter id="bun-shadow" x="-50%" y="-50%" width="200%" height="200%">
+            <feDropShadow dx="0" dy="25" stdDeviation="12" flood-color="#000" flood-opacity="0.7"/>
+          </filter>
+          <!-- Dynamic Clip Path: Ensures pores never bleed outside the crumb base -->
+          <clipPath id="pore-clip">
+            <path id="pore-clip-path" d="" />
+          </clipPath>
+        </defs>
+        
+        <g id="macro-crumb-base">
+          <!-- The crumb foundation -->
+          <path id="mc-path" d="" fill="var(--crumb-color)" stroke="rgba(0,0,0,0.1)" stroke-width="2"/>
+          <!-- Pores are safely clipped inside the bread -->
+          <g id="mc-pores" clip-path="url(#pore-clip)"></g> 
+        </g>
+        
+        <g id="macro-crust-lid" filter="url(#bun-shadow)">
+          <path id="ml-path" d="" fill="var(--crust-color)" stroke="var(--crust-dark)" stroke-width="2"/>
+          <g id="ml-slashes" fill="none" stroke="var(--crust-dark)" stroke-width="4" stroke-linecap="round"></g>
+        </g>
+      </svg>
+    </div>
+
+    <div id="zoom-info-panel">
+      <div class="zi-header">
+        <div>
+          <h2 class="zi-day" id="zi-day-text">Day 00</h2>
+          <div class="zi-term" id="zi-term-text">Clinical Term</div>
+        </div>
+        <div class="zi-stick-figure">
+          <svg viewBox="-50 -50 100 100" id="zi-stick-svg" stroke="var(--text-color)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"></svg>
+        </div>
+      </div>
+      <div class="zi-crumb-spec" id="zi-crumb-text">Crumb structure data...</div>
+      <div class="zi-text" id="zi-desc-text">Insight description goes here...</div>
+      <div class="rating-badge buy" id="zi-rating-box">
+        <span style="font-size: 0.9rem; font-weight: bold; letter-spacing: 0.05em; border-bottom: 1px solid; padding-bottom: 4px; margin-bottom: 8px;">BAKER'S RATING</span>
+        <strong id="zi-rating-val">1/4 - BUY</strong>
+      </div>
+    </div>
+  </div>
+
+  <header>
+    <div class="title">A RECORD OF RISING</div>
+    <button id="prove-toggle">
+      <span class="status-dot"></span>
+      <span id="toggle-text">REST / PROVE (NIGHT MODE)</span>
+    </button>
+  </header>
+
+  <div id="custom-cursor">
+    <svg width="45" height="55" viewBox="0 0 50 60">
+      <g id="mitt-group" transform-origin="25 30">
+        <rect x="5" y="42" width="30" height="15" rx="3" class="mitt-cuff"/>
+        <path d="M5,42 L5,15 C5,5 25,5 25,15 L25,25 C35,25 45,30 35,42 Z" class="mitt-body" stroke-linejoin="round"/>
+        <line x1="10" y1="46" x2="30" y2="46" stroke="#1a1a1a" stroke-width="1.5" stroke-dasharray="2,2"/>
+        <line x1="10" y1="52" x2="30" y2="52" stroke="#1a1a1a" stroke-width="1.5" stroke-dasharray="2,2"/>
+      </g>
+    </svg>
+  </div>
+
+  <main id="tray-viewport">
+    <svg id="baking-tray" viewBox="0 0 1000 1350" preserveAspectRatio="xMidYMid meet">
+      
+      <defs>
+        <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#000" flood-opacity="0.4"/>
+        </filter>
+        <filter id="parchment-shadow" x="-5%" y="-5%" width="110%" height="110%">
+          <feDropShadow dx="2" dy="5" stdDeviation="4" flood-color="#000" flood-opacity="0.5"/>
+        </filter>
+
+        <!-- DISTINCT BREAD SHAPES (4-Point Beziers for perfect morphing) -->
+        <!-- Circle Start -->
+        <path id="path-C" d="M 0,-25 C 15,-25 25,-15 25,0 C 25,15 15,25 0,25 C -15,25 -25,15 -25,0 C -25,-15 -15,-25 0,-25 Z"/>
+
+        <!-- L: Fat, bulbous asymmetric left croissant -->
+        <path id="path-L" d="M -10,-45 C 15,-50 30,-20 25,0 C 20,20 10,40 -10,45 C -30,50 -40,30 -35,10 C -30,-10 -35,-40 -10,-45 Z" />
+        <g id="slashes-L">
+          <path d="M -5,-15 Q 5,-5 15,5 M -10,5 Q 0,15 10,25 M -15,25 Q -5,35 5,45" fill="none" stroke="var(--crust-dark)" stroke-width="3.5" stroke-linecap="round"/>
+        </g>
+
+        <!-- S: Straight, uniform baguette -->
+        <path id="path-S" d="M 0,-55 C 15,-55 15,-20 15,0 C 15,20 15,55 0,55 C -15,55 -15,20 -15,0 C -15,-20 -15,-55 0,-55 Z" />
+        <g id="slashes-S">
+          <line x1="-5" y1="-30" x2="5" y2="-25" stroke="var(--crust-dark)" stroke-width="3" stroke-linecap="round"/>
+          <line x1="-5" y1="-10" x2="5" y2="-5" stroke="var(--crust-dark)" stroke-width="3" stroke-linecap="round"/>
+          <line x1="-5" y1="10" x2="5" y2="15" stroke="var(--crust-dark)" stroke-width="3" stroke-linecap="round"/>
+          <line x1="-5" y1="30" x2="5" y2="35" stroke="var(--crust-dark)" stroke-width="3" stroke-linecap="round"/>
+        </g>
+
+        <!-- R: Slender, curved right baguette (distinct from L) -->
+        <path id="path-R" d="M 0,-50 C -20,-40 -25,-20 -20,0 C -15,20 0,40 15,50 C 25,40 20,20 15,0 C 10,-20 20,-40 0,-50 Z" />
+        <g id="slashes-R">
+          <path d="M -5,-25 Q -10,0 5,25" fill="none" stroke="var(--crust-dark)" stroke-width="4" stroke-linecap="round"/>
+        </g>
+
+        <!-- D: Prone, squashed flat ciabatta -->
+        <path id="path-D" d="M 0,-15 C 30,-15 45,-5 45,0 C 45,5 30,15 0,15 C -30,15 -45,5 -45,0 C -45,-5 -30,-15 0,-15 Z" />
+        <g id="slashes-D">
+          <circle cx="-20" cy="-2" r="2.5" fill="var(--crust-dark)"/>
+          <circle cx="20" cy="2" r="2.5" fill="var(--crust-dark)"/>
+          <circle cx="-5" cy="5" r="2" fill="var(--crust-dark)"/>
+          <circle cx="5" cy="-5" r="2" fill="var(--crust-dark)"/>
+        </g>
+
+        <!-- ANATOMICAL STICK FIGURES -->
+        <!-- L: Left Lateral -->
+        <g id="stick-L">
+          <circle cx="-15" cy="-20" r="10"/> <!-- Head -->
+          <path d="M -10,-10 C -5,10 0,25 -10,40" /> <!-- Spine curve -->
+          <path d="M -10,0 L -25,10 L -20,20" /> <!-- Arm tuck -->
+          <path d="M -10,40 L 10,45 L 0,65 M -10,40 L 5,50 L -5,70" /> <!-- Legs stacked -->
+        </g>
+
+        <!-- S: Supine -->
+        <g id="stick-S">
+          <circle cx="0" cy="-25" r="10"/>
+          <path d="M 0,-15 L 0,35" /> <!-- Straight spine -->
+          <path d="M 0,-5 L 15,10 L 5,25 M 0,-5 L -15,10 L -5,25" /> <!-- Arms resting on stomach -->
+          <path d="M 0,35 L 10,75 M 0,35 L -10,75" /> <!-- Straight legs -->
+        </g>
+
+        <!-- R: Right Lateral (Mirrored/distinct from L) -->
+        <g id="stick-R">
+          <circle cx="15" cy="-20" r="10"/>
+          <path d="M 10,-10 C 5,10 0,25 10,40" />
+          <path d="M 10,0 L 25,10 L 20,20" /> 
+          <path d="M 10,40 L -10,45 L 0,65 M 10,40 L -5,50 L 5,70" />
+        </g>
+
+        <!-- D: Prone -->
+        <g id="stick-D">
+          <ellipse cx="0" cy="-25" rx="10" ry="8" transform="rotate(20 0 -25)"/> <!-- Head turned -->
+          <path d="M 0,-15 C -2,5 -2,20 0,40" /> <!-- Flat spine -->
+          <path d="M 0,-5 L -20,-15 L -20,-30 M 0,-5 L 20,-15 L 20,-30" /> <!-- Arms up under pillow -->
+          <path d="M 0,40 L -15,70 L -15,80 M 0,40 L 15,70 L 15,80" /> <!-- Legs sprawled -->
+        </g>
+
+        <g id="missed-flour">
+          <circle cx="0" cy="-25" r="2" fill="#fff" opacity="0.7"/><circle cx="15" cy="-20" r="1.5" fill="#fff" opacity="0.5"/><circle cx="25" cy="-5" r="2" fill="#fff" opacity="0.8"/><circle cx="20" cy="15" r="1" fill="#fff" opacity="0.6"/><circle cx="5" cy="25" r="2.5" fill="#fff" opacity="0.4"/><circle cx="-10" cy="22" r="1.5" fill="#fff" opacity="0.9"/><circle cx="-25" cy="10" r="2" fill="#fff" opacity="0.5"/><circle cx="-22" cy="-10" r="1" fill="#fff" opacity="0.7"/><circle cx="-10" cy="-20" r="2" fill="#fff" opacity="0.6"/>
+        </g>
+      </defs>
+
+      <!-- Bakery Tray with Metallic Rim -->
+      <rect x="90" y="40" width="820" height="1220" rx="45" fill="var(--tray-outer)" />
+      <rect x="110" y="60" width="780" height="1180" rx="35" fill="var(--tray-inner)" />
+      
+      <!-- Styled Parchment Paper with Wavy/Crinkled Edges & Shadow -->
+      <g filter="url(#parchment-shadow)">
+        <path d="M 100,70 Q 150,50 250,65 T 450,55 T 650,70 T 880,50 L 890,1210 Q 750,1230 550,1200 T 300,1230 T 110,1210 Z" fill="rgba(255,255,255,0.08)" />
+      </g>
+      <!-- Fold/Crease Lines -->
+      <path d="M 100,70 L 250,150 M 880,50 L 700,200 M 110,1210 L 300,1100 M 890,1210 L 750,1050" stroke="rgba(255,255,255,0.05)" fill="none" stroke-width="2"/>
+
+      <g id="grid-container" font-family="'Courier New', monospace" font-size="14" fill="#a9a9a9" text-anchor="middle"></g>
+    </svg>
+
+    <!-- LEGEND -->
+    <div id="legend">
+      <div class="legend-item"><div class="legend-icon"><svg viewBox="-50 -50 100 100"><use href="#path-L"/></svg></div>L: Left Lateral</div>
+      <div class="legend-item"><div class="legend-icon"><svg viewBox="-50 -50 100 100"><use href="#path-S"/></svg></div>S: Supine</div>
+      <div class="legend-item"><div class="legend-icon"><svg viewBox="-50 -50 100 100"><use href="#path-R"/></svg></div>R: Right Lateral</div>
+      <div class="legend-item"><div class="legend-icon"><svg viewBox="-50 -50 100 100"><use href="#path-D"/></svg></div>D: Prone</div>
+      <div class="legend-item"><div class="legend-icon missed"></div>X: Missed</div>
+    </div>
+
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  
+  <script>
+    // 1. LANDING SCREEN LOGIC
+    document.getElementById('start-btn').addEventListener('click', () => {
+      const landing = document.getElementById('landing-screen');
+      landing.style.opacity = '0';
+      setTimeout(() => landing.style.visibility = 'hidden', 1000);
+    });
+
+    // 2. DATA & MEDICAL INSIGHTS 
+    const sequence = ["R", "L", "S", "D", "L", "L", "S", "X", "X", "R", "R", "L", "R", "L", "L", "S", "D", "X", "L", "S", "L", "R", "S", "L", "S"];
+    
+    const qualities = {
+      "L": { rate: "1/4", status: "buy", badge: "BUY THIS BREAD", crumb: "Open, irregular (Excellent airflow)" },
+      "S": { rate: "2/4", status: "buy", badge: "BUY THIS BREAD", crumb: "Uniform, tight grid (Stable)" },
+      "R": { rate: "3/4", status: "caution", badge: "CONSUME CAUTIOUSLY", crumb: "Moderately contained" },
+      "D": { rate: "4/4", status: "nobuy", badge: "DO NOT BUY", crumb: "Dense, compressed (Restricted)" }
+    };
+
+    const insights = {
+      1: { term: "Right lateral decubitus", text: "This bread reduces pressure on the heart but may cause stomach acid to flow back, risking heartburn. Ergonomically sound for the spine only if the knees are supported." },
+      2: { term: "Left lateral decubitus", text: "This bread improves blood circulation to the heart and is highly efficient for lymphatic drainage and gastric emptying. A superior physiological choice." },
+      3: { term: "Supine", text: "This bread keeps your spine perfectly neutral, avoiding neck pain and facial wrinkles, though it frequently exacerbates snoring or sleep apnea." },
+      4: { term: "Prone", text: "This bread forces the neck into a rotated position and flattens the natural spinal curve. It may make your lower back and cervical spine hurt over time." },
+      5: { term: "Left lateral decubitus", text: "Returning to the most medically efficient position for the gastrointestinal tract, naturally preventing acid reflux while resting." },
+      6: { term: "Left lateral decubitus", text: "Consistent left-side sleeping actively aids the spleen in filtering toxins. The body is settling into its physiological optimum." },
+      7: { term: "Supine", text: "Supine alignment evenly distributes body weight, reducing localized pressure sores. Excellent for joint recovery." },
+      8: { term: "Missed Observation", text: "Missed: Subject out of town. No data." },
+      9: { term: "Missed Observation", text: "Missed: Subject out of town. No data." },
+      10: { term: "Right lateral decubitus", text: "Right-side positioning lowers sympathetic nervous system activity, but may lightly compress the right lung." },
+      11: { term: "Right lateral decubitus", text: "Continued right lateral posture. Safe for the cardiovascular system, but prolonged pressure on the right hip is noted." },
+      12: { term: "Left lateral decubitus", text: "A return to the left side, optimizing the glymphatic system which clears waste from the brain during sleep." },
+      13: { term: "Right lateral decubitus", text: "The final occurrence of the right lateral position. The body shifts away from potential digestive restriction." },
+      14: { term: "Left lateral decubitus", text: "Optimal blood flow to the uterus and kidneys is maintained in this posture." },
+      15: { term: "Left lateral decubitus", text: "Habitual left lateral sleeping is associated with the lowest overall risk of sleep-disordered breathing." },
+      16: { term: "Supine", text: "The spine rests in complete decompression. However, gravity pulls the tongue downward, narrowing the airway." },
+      17: { term: "Prone", text: "A rare return to prone. This posture dangerously restricts chest expansion, leading to shallower breathing." },
+      18: { term: "Missed Observation", text: "Missed: Observer absent. No data." },
+      19: { term: "Left lateral decubitus", text: "Resuming the left lateral posture. The heart pumps blood downhill into the descending aorta, reducing cardiac workload." },
+      20: { term: "Supine", text: "Supine sleep prevents acne breakouts by keeping the face clear of pillows, while maintaining skeletal symmetry." },
+      21: { term: "Left lateral decubitus", text: "The stomach and pancreas hang naturally, allowing enzymatic processes to continue unhindered." },
+      22: { term: "Right lateral decubitus", text: "A brief anomaly. Right side sleep is generally recommended only for those with specific heart conditions." },
+      23: { term: "Supine", text: "The cervical spine rests without torque, minimizing morning tension headaches." },
+      24: { term: "Left lateral decubitus", text: "Maximum lymphatic and digestive efficiency is secured for the penultimate night." },
+      25: { term: "Supine", text: "The study concludes with complete anatomical openness. The spine is unburdened." }
+    };
+
+    const circlePath = document.getElementById('path-C').getAttribute('d');
+
+    // 3. GENERATE PORES INSIDE CLIP-PATH
+    function generateCrumb(type) {
+      let html = "";
+      const addPore = (cx, cy, r, opac) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#b06211" opacity="${opac}"/>`;
+      
+      // Because we use a clipPath matching the bread's exact outline, 
+      // we can scatter pores wildly across a wide bounding box and they will 
+      // trim perfectly to the crust's inner edge.
+      if (type === 'L') {
+        for(let i=0; i<40; i++) {
+          html += addPore((Math.random()*100)-50, (Math.random()*100)-50, 2 + Math.random()*8, 0.7 + Math.random()*0.3);
+        }
+      } else if (type === 'S') {
+        for(let x=-30; x<=30; x+=8) {
+          for(let y=-60; y<=60; y+=10) {
+            html += addPore(x, y, 2.5, 0.8);
+          }
+        }
+      } else if (type === 'R') {
+        for(let i=0; i<60; i++) {
+          html += addPore((Math.random()*100)-50, (Math.random()*100)-50, 1 + Math.random()*4, 0.6 + Math.random()*0.4);
+        }
+      } else if (type === 'D') {
+        for(let i=0; i<80; i++) {
+          html += addPore((Math.random()*100)-50, (Math.random()*60)-30, 0.5 + Math.random()*1.5, 0.5 + Math.random()*0.5);
+        }
+      }
+      return html;
+    }
+
+    // 4. GENERATE SVG GRID
+    const gridContainer = document.getElementById('grid-container');
+    const cols = 5;
+    const startX = 200, spacingX = 150;
+    const startY = 200, spacingY = 230;
+
+    sequence.forEach((type, index) => {
+      const day = index + 1;
+      const col = index % cols;
+      const row = Math.floor(index / cols);
+      
+      const cx = startX + (col * spacingX);
+      const cy = startY + (row * spacingY);
+
+      const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      
+      const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      text.setAttribute("x", cx); text.setAttribute("y", cy - 70);
+      text.textContent = `day ${day.toString().padStart(2, '0')}`;
+      group.appendChild(text);
+
+      const loafGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      loafGroup.setAttribute("transform", `translate(${cx}, ${cy})`);
+      loafGroup.dataset.day = day; loafGroup.dataset.type = type;
+
+      if (type === "X") {
+        loafGroup.setAttribute("class", "loaf-group missed");
+        loafGroup.innerHTML = `
+          <g class="missed-target" style="opacity: 0;"><use href="#missed-flour" /></g>
+          <path class="dough-morph" d="${circlePath}" fill="var(--dough-color)" filter="url(#shadow)" />
+        `;
+      } else {
+        loafGroup.setAttribute("class", "loaf-group interactive");
+        loafGroup.innerHTML = `
+          <rect x="-50" y="-60" width="100" height="120" fill="transparent" pointer-events="all" />
+          <g class="morph-container" filter="url(#shadow)">
+            <path class="dough-morph" d="${circlePath}" fill="var(--dough-color)" />
+            <g class="slashes-morph" style="opacity: 0;"><use href="#slashes-${type}" /></g>
+          </g>
+        `;
+      }
+
+      group.appendChild(loafGroup);
+      gridContainer.appendChild(group);
+    });
+
+    // 5. PROVING LOGIC
+    let isProved = false;
+    let isAnimating = false;
+    
+    const toggleBtn = document.getElementById('prove-toggle');
+    const toggleText = document.getElementById('toggle-text');
+
+    toggleBtn.addEventListener('click', () => {
+      if(isAnimating) return;
+      isAnimating = true; isProved = !isProved;
+      document.body.classList.toggle('night-mode');
+
+      if(isProved) {
+        toggleText.textContent = "WAKE UP (DAY MODE)";
+        
+        document.querySelectorAll('.loaf-group.interactive').forEach((g, i) => {
+          const type = g.dataset.type;
+          const morphPath = g.querySelector('.dough-morph');
+          const slashes = g.querySelector('.slashes-morph');
+          const targetPath = document.getElementById(`path-${type}`).getAttribute('d');
+
+          gsap.to(morphPath, { attr: { d: targetPath }, fill: "var(--crust-color)", duration: 2.5, delay: i * 0.05, ease: "power2.inOut" });
+          gsap.to(slashes, { opacity: 1, duration: 1, delay: 1.5 + (i * 0.05) });
+        });
+
+        document.querySelectorAll('.loaf-group.missed').forEach(g => {
+          gsap.to(g.querySelector('.dough-morph'), { opacity: 0, scale: 0.5, duration: 2, ease: "power1.in" });
+          gsap.to(g.querySelector('.missed-target'), { opacity: 1, duration: 2, delay: 1 });
+        });
+
+        setTimeout(() => isAnimating = false, 3500);
+
+      } else {
+        toggleText.textContent = "REST / PROVE (NIGHT MODE)";
+        
+        document.querySelectorAll('.loaf-group.interactive').forEach(g => {
+          const morphPath = g.querySelector('.dough-morph');
+          const slashes = g.querySelector('.slashes-morph');
+          
+          gsap.to(morphPath, { attr: { d: circlePath }, fill: "var(--dough-color)", duration: 2, ease: "power2.inOut" });
+          gsap.to(slashes, { opacity: 0, duration: 1 });
+        });
+
+        document.querySelectorAll('.loaf-group.missed').forEach(g => {
+          gsap.to(g.querySelector('.dough-morph'), { opacity: 1, scale: 1, duration: 2, ease: "power2.out" });
+          gsap.to(g.querySelector('.missed-target'), { opacity: 0, duration: 1 });
+        });
+
+        setTimeout(() => isAnimating = false, 2500);
+      }
+    });
+
+    // 6. MACRO ZOOM MODAL & BURGER BUN SPLIT
+    const zoomModal = document.getElementById('zoom-modal');
+    const zoomCloseBtn = document.getElementById('zoom-close');
+    
+    const mcPath = document.getElementById('mc-path');
+    const mcPores = document.getElementById('mc-pores');
+    const poreClipPath = document.getElementById('pore-clip-path');
+    const mlPath = document.getElementById('ml-path');
+    const mlSlashes = document.getElementById('ml-slashes');
+    const crustLid = document.getElementById('macro-crust-lid');
+    
+    const ziDay = document.getElementById('zi-day-text');
+    const ziTerm = document.getElementById('zi-term-text');
+    const ziCrumb = document.getElementById('zi-crumb-text');
+    const ziDesc = document.getElementById('zi-desc-text');
+    const ziRatingBox = document.getElementById('zi-rating-box');
+    const ziRatingVal = document.getElementById('zi-rating-val');
+    const ziStickSvg = document.getElementById('zi-stick-svg');
+
+    let splitTimeline = null;
+
+    document.querySelectorAll('.loaf-group.interactive').forEach(loaf => {
+      loaf.addEventListener('click', () => {
+        if(isAnimating) return; 
+
+        const day = loaf.dataset.day;
+        const type = loaf.dataset.type;
+        const data = insights[day];
+        const qual = qualities[type];
+        const exactPath = document.getElementById(`path-${type}`).getAttribute('d');
+
+        // Update High-Fi Paths & Clipping
+        mcPath.setAttribute('d', exactPath);
+        mlPath.setAttribute('d', exactPath);
+        poreClipPath.setAttribute('d', exactPath); // Mask pores perfectly
+        mlSlashes.innerHTML = document.getElementById(`slashes-${type}`).innerHTML;
+        mcPores.innerHTML = generateCrumb(type);
+
+        // Update Data
+        ziDay.textContent = `DAY ${day.padStart(2, '0')}`;
+        ziTerm.textContent = data.term;
+        ziDesc.textContent = data.text;
+        ziCrumb.textContent = `CRUMB: ${qual.crumb}`;
+        ziRatingVal.textContent = `${qual.rate} - ${qual.badge}`;
+        ziRatingBox.className = `rating-badge ${qual.status}`;
+        ziStickSvg.innerHTML = `<use href="#stick-${type}" />`;
+
+        zoomModal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+
+        gsap.set(crustLid, { y: 0, scale: 1 });
+        
+        splitTimeline = gsap.timeline();
+        splitTimeline
+          .fromTo("#macro-bread-svg", { scale: 0.5, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.8, ease: "power3.out" })
+          .to(crustLid, { y: -90, scale: 1.05, duration: 1.2, ease: "power2.inOut" }, "+=0.2")
+          .fromTo("#zoom-info-panel > *", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.1, ease: "power2.out"}, "-=1");
+      });
+    });
+
+    zoomCloseBtn.addEventListener('click', () => {
+      if(splitTimeline) {
+        gsap.to(crustLid, { y: 0, scale: 1, duration: 0.6, ease: "power2.in" });
+        gsap.to("#macro-bread-svg", { opacity: 0, duration: 0.4, delay: 0.5 });
+        gsap.to("#zoom-info-panel > *", { opacity: 0, y: -20, duration: 0.3 });
+        
+        setTimeout(() => {
+          zoomModal.classList.remove('active');
+          document.body.style.overflow = ''; 
+          gsap.set("#macro-bread-svg", { opacity: 1 });
+        }, 1000);
+      }
+    });
+
+    // 7. CUSTOM CURSOR & TOUCH HANDLING
+    const cursor = document.getElementById('custom-cursor');
+    const mittGroup = document.getElementById('mitt-group');
+
+    document.addEventListener('mousemove', (e) => {
+      gsap.to(cursor, { x: e.clientX, y: e.clientY, duration: 0.1, overwrite: "auto" });
+    });
+    document.addEventListener('mousedown', () => {
+      gsap.to(mittGroup, { rotation: -15, scale: 0.85, duration: 0.1, ease: "power1.out" });
+    });
+    document.addEventListener('mouseup', () => {
+      gsap.to(mittGroup, { rotation: 0, scale: 1, duration: 0.2, ease: "back.out(2)" });
+    });
+
+  </script>
+</body>
+</html>
