@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>A Record of Rising</title>
+  <title>A Record of Rising | Info Design</title>
   <style>
     :root {
       --bg-color-day: #cb3b17; /* Vermilion */
@@ -77,14 +77,39 @@
       margin-bottom: 3rem; text-transform: none; font-weight: 400;
     }
 
-    #start-btn {
+    .action-btn {
       background: transparent; border: 2px solid var(--text-color);
-      color: var(--text-color); padding: 1rem 3rem; font-size: 1.5rem;
+      color: var(--text-color); padding: 1rem 3rem; font-size: 1.2rem;
       font-family: inherit; font-weight: bold; letter-spacing: 0.1em;
       border-radius: 50px; transition: all 0.3s; cursor: pointer;
     }
+    .action-btn:hover { background: var(--text-color); color: var(--bg-color-night); }
 
-    #start-btn:hover { background: var(--text-color); color: var(--bg-color-night); }
+    /* OUTRO SCREEN OVERLAY */
+    #outro-screen {
+      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+      background: rgba(18, 21, 32, 0.98); backdrop-filter: blur(15px);
+      color: var(--text-color); z-index: 20000; display: flex; flex-direction: column;
+      justify-content: center; align-items: center; padding: 2rem;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+      overflow-y: auto; opacity: 0; visibility: hidden;
+    }
+
+    .outro-content {
+      max-width: 1000px; display: flex; flex-direction: column; align-items: center; text-align: center;
+    }
+    
+    #outro-screen h1 {
+      font-size: clamp(2rem, 4vw, 3.5rem); letter-spacing: 0.1em;
+      border-bottom: 4px solid var(--crust-color); padding-bottom: 1rem; margin-bottom: 2rem;
+    }
+
+    .final-insights-list {
+      text-align: left; font-size: 1.25rem; line-height: 1.8;
+      margin: 0 0 3rem 0; padding: 0 2rem; font-family: inherit;
+    }
+    .final-insights-list li { margin-bottom: 1.5rem; font-weight: 500; text-transform: none; color: #eaeaea; }
+    .final-insights-list li strong { color: var(--crust-color); font-weight: 800; font-size: 1.3rem; text-transform: uppercase; }
 
     /* HEADER */
     header {
@@ -95,7 +120,9 @@
 
     .title { font-size: 1.2rem; letter-spacing: 0.1em; }
 
-    #prove-toggle {
+    .header-controls { display: flex; gap: 1rem; flex-wrap: wrap;}
+
+    #prove-toggle, #exit-btn {
       background: transparent; border: 2px solid var(--text-color);
       color: var(--text-color); padding: 0.8rem 1.5rem;
       font-family: inherit; font-weight: bold; font-size: 1rem;
@@ -103,8 +130,8 @@
       align-items: center; gap: 10px; cursor: pointer;
     }
     
-    #prove-toggle:hover { background: var(--text-color); color: var(--bg-color-day); }
-    body.night-mode #prove-toggle:hover { color: var(--bg-color-night); }
+    #prove-toggle:hover, #exit-btn:hover { background: var(--text-color); color: var(--bg-color-day); }
+    body.night-mode #prove-toggle:hover, body.night-mode #exit-btn:hover { color: var(--bg-color-night); }
 
     .status-dot {
       width: 10px; height: 10px; background: #ffcc00;
@@ -150,48 +177,75 @@
 
     #zoom-close {
       position: absolute; top: 2rem; right: 2rem; background: transparent;
-      border: 2px solid var(--text-color); color: var(--text-color);
+      border: 2px solid #ffffff; color: #ffffff;
       width: 50px; height: 50px; border-radius: 50%; font-size: 2rem;
       display: flex; justify-content: center; align-items: center;
       transition: all 0.3s; cursor: pointer; z-index: 5010;
     }
-    #zoom-close:hover { background: var(--text-color); color: #1a1a1a; }
+    #zoom-close:hover { background: #ffffff; color: #1a1a1a; }
 
     #zoom-bread-container { flex: 1; height: 100%; display: flex; justify-content: center; align-items: center; }
     #macro-bread-svg { width: 100%; max-width: 500px; height: 100%; overflow: visible; }
 
-    /* Info Panel inside Modal */
+    /* REFINED EDITORIAL INFO PANEL (Dark Theme for legible white text) */
     #zoom-info-panel {
-      flex: 1; max-width: 600px; color: var(--text-color); display: flex;
-      flex-direction: column; gap: 1.5rem; padding-left: 4rem;
-      border-left: 1px solid rgba(244, 228, 193, 0.2);
+      flex: 1; max-width: 650px; color: #ffffff; display: flex;
+      flex-direction: column; background: var(--tray-inner);
+      border-radius: 12px; padding: 3rem;
+      box-shadow: -10px 0 40px rgba(0,0,0,0.5);
+      border-left: 10px solid var(--bg-color-day);
+      max-height: 85vh; overflow-y: auto;
     }
 
-    .zi-header { display: flex; justify-content: space-between; align-items: flex-start; }
-    .zi-day { font-size: 4rem; margin: 0; line-height: 1; color: var(--crust-color);}
-    .zi-stick-figure { width: 100px; height: 100px; }
-    
+    .zi-top-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .zi-day-badge {
+      background: var(--bg-color-day); color: #fff;
+      padding: 0.5rem 1.5rem; border-radius: 30px;
+      font-size: 1.6rem; font-weight: 900; letter-spacing: 0.1em;
+    }
+
     .rating-badge {
-      padding: 1rem; border: 2px solid; border-radius: 12px; font-size: 1.5rem;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; margin-top: 1rem; background: rgba(0,0,0,0.5);
+      display: flex; flex-direction: column; align-items: flex-end;
     }
-    .rating-badge.buy { color: #84e89f; border-color: #84e89f; }
-    .rating-badge.caution { color: #f5da71; border-color: #f5da71; }
-    .rating-badge.nobuy { color: #ff8c8c; border-color: #ff8c8c; }
+    .rating-label { font-size: 0.8rem; letter-spacing: 0.1em; opacity: 0.8; font-weight: 900; margin-bottom: 0.2rem; color: #fff;}
+    .rating-value { font-size: 1.8rem; font-weight: 900; letter-spacing: 0.15em; line-height: 1; }
+    .rating-badge.buy .rating-value { color: #81c784; }
+    .rating-badge.caution .rating-value { color: #ffb74d; }
+    .rating-badge.nobuy .rating-value { color: #e57373; }
+    .rating-badge.missed .rating-value { color: #bdbdbd; }
 
-    .zi-term { font-size: 1.5rem; font-weight: bold; border-bottom: 1px solid; padding-bottom: 0.5rem;}
-    .zi-crumb-spec { font-size: 1.2rem; font-style: italic; opacity: 0.8; color: #fce1ae;}
-    .zi-text { font-size: 1.2rem; line-height: 1.6; font-weight: normal;}
+    .zi-header { 
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 3px solid rgba(255,255,255,0.2); padding-bottom: 1.5rem; 
+      margin-bottom: 2rem;
+    }
+    .zi-term { font-size: 2.2rem; font-weight: 900; line-height: 1.1; color: #ffffff; width: 70%;}
+    
+    .zi-stick-figure { width: 90px; height: 90px; }
+    
+    .zi-section { margin-bottom: 2rem; }
+    .zi-section-title { 
+      font-size: 0.95rem; letter-spacing: 0.15em; color: var(--crust-color); 
+      font-weight: 900; margin-bottom: 0.8rem; border-bottom: 2px solid rgba(255,255,255,0.1); 
+      padding-bottom: 0.4rem;
+    }
+
+    /* Highly readable white text styling */
+    .zi-text { font-size: 1.2rem; line-height: 1.6; font-weight: 600; color: #f0f0f0; text-transform: none;}
+    .zi-crumb-spec { font-size: 1.25rem; font-weight: 800; color: #ffffff;}
+    .zi-medical { font-size: 1.15rem; line-height: 1.6; color: var(--crust-color); font-weight: 700; text-transform: none;}
 
     @media (max-width: 900px) {
       #zoom-modal { flex-direction: column; padding: 2rem 1.5rem; justify-content: flex-start; overflow-y: auto; }
       #zoom-bread-container { flex: none; height: 35vh; width: 100%; margin-top: 3rem; }
-      #zoom-info-panel { flex: none; padding-left: 0; border-left: none; border-top: 1px solid rgba(244, 228, 193, 0.2); padding-top: 1.5rem; margin-top: 1rem; }
-      .zi-header { align-items: center; }
-      .zi-day { font-size: 2.5rem; }
-      .zi-stick-figure { width: 80px; height: 80px; }
-      .rating-badge { padding: 0.8rem; font-size: 1.2rem; }
+      #zoom-info-panel { flex: none; width: 100%; border-left: none; border-top: 10px solid var(--bg-color-day); margin-top: 1rem; padding: 1.5rem;}
+      .zi-term { font-size: 1.8rem; }
+      .zi-stick-figure { width: 70px; height: 70px; }
+      .rating-value { font-size: 1.4rem; }
     }
 
     #custom-cursor { 
@@ -214,12 +268,46 @@
     <svg id="prop-eggs" class="bg-prop" viewBox="0 0 100 100"><ellipse cx="30" cy="50" rx="15" ry="20" transform="rotate(-20 30 50)"/><ellipse cx="70" cy="60" rx="15" ry="20" transform="rotate(30 70 60)"/><ellipse cx="50" cy="30" rx="15" ry="20" transform="rotate(70 50 30)"/></svg>
   </div>
 
+  <!-- LANDING SCREEN -->
   <div id="landing-screen">
     <h1>A RECORD OF RISING</h1>
     <p>A 25-day autoethnographic observation of human behavior at rest.<br><br>
     The bedroom is one of the few spaces where behavior is unedited and largely unconscious. A sleeping body and a proving dough are doing the same thing — resting, and in that rest, becoming. Neither chooses its position. Both are shaped by conditions they cannot see.<br><br>
     How they rest determines what they rise into.<br>Each loaf on this tray is a morning. The form it took is the data.</p>
-    <button id="start-btn">ENTER BAKERY</button>
+    <button id="start-btn" class="action-btn">ENTER BAKERY</button>
+  </div>
+
+  <!-- OUTRO SCREEN -->
+  <div id="outro-screen">
+    <div class="outro-content">
+      
+      <!-- Vector Bread Bag -->
+      <svg viewBox="0 0 100 120" style="width: 140px; height: 160px; margin-bottom: 2rem;">
+        <!-- Bread sticking out -->
+        <path d="M 30,40 C 15,-10 55,-10 60,40" fill="var(--crust-color)" stroke="#1a1a1a" stroke-width="2"/>
+        <path d="M 35,5 Q 40,-5 45,5" fill="none" stroke="#1a1a1a" stroke-width="3" stroke-linecap="round"/>
+        <path d="M 65,40 C 90,0 55,-10 50,40" fill="var(--crust-color)" stroke="#1a1a1a" stroke-width="2"/>
+        <path d="M 60,10 Q 55,0 50,10" fill="none" stroke="#1a1a1a" stroke-width="3" stroke-linecap="round"/>
+        <!-- Paper Bag -->
+        <path d="M 20,40 L 22,30 L 30,35 L 40,25 L 50,35 L 60,25 L 70,35 L 78,30 L 80,40 Z" fill="#D2B48C" stroke="#1a1a1a" stroke-width="2"/>
+        <path d="M 20,40 L 20,110 Q 20,115 25,115 L 75,115 Q 80,115 80,110 L 80,40 Z" fill="#E8CDA5" stroke="#1a1a1a" stroke-width="2"/>
+        <!-- Label on bag -->
+        <rect x="35" y="60" width="30" height="35" fill="#fff" stroke="#1a1a1a" stroke-width="2"/>
+        <line x1="42" y1="70" x2="58" y2="70" stroke="#1a1a1a" stroke-width="2"/>
+        <line x1="42" y1="80" x2="58" y2="80" stroke="#1a1a1a" stroke-width="2"/>
+      </svg>
+
+      <h1>FINAL INSIGHTS</h1>
+      
+      <ol class="final-insights-list">
+        <li><strong>Left-side sleeping</strong> appeared most frequently (~35–40% of days), suggesting the body gradually settled into a preferred "home position" during routine and fatigue.</li>
+        <li><strong>Straight / supine positions</strong> appeared only 4 times and never consecutively, suggesting they functioned more as temporary reset states than dominant habits.</li>
+        <li><strong>Prone positions</strong> were recorded only twice, both near the beginning of academic weeks, possibly reflecting exhaustion or irregular sleep during heavier workload periods.</li>
+        <li><strong>Right-side sleeping</strong> appeared more often after disrupted or missed observations, suggesting moments of reorientation or unsettled rest.</li>
+      </ol>
+      
+      <button id="return-btn" class="action-btn">RETURN TO TRAY</button>
+    </div>
   </div>
 
   <!-- MACRO ZOOM MODAL -->
@@ -231,16 +319,13 @@
           <filter id="bun-shadow" x="-50%" y="-50%" width="200%" height="200%">
             <feDropShadow dx="0" dy="25" stdDeviation="12" flood-color="#000" flood-opacity="0.7"/>
           </filter>
-          <!-- Dynamic Clip Path: Ensures pores never bleed outside the crumb base -->
           <clipPath id="pore-clip">
             <path id="pore-clip-path" d="" />
           </clipPath>
         </defs>
         
         <g id="macro-crumb-base">
-          <!-- The crumb foundation -->
           <path id="mc-path" d="" fill="var(--crumb-color)" stroke="rgba(0,0,0,0.1)" stroke-width="2"/>
-          <!-- Pores are safely clipped inside the bread -->
           <g id="mc-pores" clip-path="url(#pore-clip)"></g> 
         </g>
         
@@ -251,31 +336,53 @@
       </svg>
     </div>
 
+    <!-- REFINED EDITORIAL INFO PANEL -->
     <div id="zoom-info-panel">
-      <div class="zi-header">
-        <div>
-          <h2 class="zi-day" id="zi-day-text">Day 00</h2>
-          <div class="zi-term" id="zi-term-text">Clinical Term</div>
+      
+      <div class="zi-top-bar">
+        <div class="zi-day-badge" id="zi-day-text">DAY 00</div>
+        <div class="rating-badge buy" id="zi-rating-box">
+          <span class="rating-label">BAKER'S RATING</span>
+          <span class="rating-value" id="zi-rating-val">★★★★★</span>
         </div>
+      </div>
+
+      <div class="zi-header">
+        <div class="zi-term" id="zi-term-text">Clinical Term</div>
         <div class="zi-stick-figure">
           <svg viewBox="-50 -50 100 100" id="zi-stick-svg" stroke="var(--text-color)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"></svg>
         </div>
       </div>
-      <div class="zi-crumb-spec" id="zi-crumb-text">Crumb structure data...</div>
-      <div class="zi-text" id="zi-desc-text">Insight description goes here...</div>
-      <div class="rating-badge buy" id="zi-rating-box">
-        <span style="font-size: 0.9rem; font-weight: bold; letter-spacing: 0.05em; border-bottom: 1px solid; padding-bottom: 4px; margin-bottom: 8px;">BAKER'S RATING</span>
-        <strong id="zi-rating-val">1/4 - BUY</strong>
+
+      <div class="zi-section">
+        <div class="zi-section-title">MORNING RECORD</div>
+        <div class="zi-text" id="zi-desc-text">Insight description goes here...</div>
       </div>
+
+      <div class="zi-section">
+        <div class="zi-section-title">PHYSIOLOGICAL CONTEXT</div>
+        <div class="zi-medical" id="zi-medical-text">Medical implications...</div>
+      </div>
+
+      <div class="zi-section" style="margin-bottom: 0;">
+        <div class="zi-section-title">CRUMB STRUCTURE</div>
+        <div class="zi-crumb-spec" id="zi-crumb-text">Crumb structure data...</div>
+      </div>
+
     </div>
   </div>
 
   <header>
     <div class="title">A RECORD OF RISING</div>
-    <button id="prove-toggle">
-      <span class="status-dot"></span>
-      <span id="toggle-text">REST / PROVE (NIGHT MODE)</span>
-    </button>
+    <div class="header-controls">
+      <button id="prove-toggle">
+        <span class="status-dot"></span>
+        <span id="toggle-text">REST / PROVE (NIGHT MODE)</span>
+      </button>
+      <button id="exit-btn">
+        EXIT BAKERY
+      </button>
+    </div>
   </header>
 
   <div id="custom-cursor">
@@ -300,18 +407,18 @@
           <feDropShadow dx="2" dy="5" stdDeviation="4" flood-color="#000" flood-opacity="0.5"/>
         </filter>
 
-        <!-- DISTINCT BREAD SHAPES (4-Point Beziers for perfect morphing) -->
+        <!-- DISTINCT BREAD SHAPES (Refined per feedback) -->
         <!-- Circle Start -->
         <path id="path-C" d="M 0,-25 C 15,-25 25,-15 25,0 C 25,15 15,25 0,25 C -15,25 -25,15 -25,0 C -25,-15 -15,-25 0,-25 Z"/>
 
-        <!-- L: Fat, bulbous asymmetric left croissant -->
-        <path id="path-L" d="M -10,-45 C 15,-50 30,-20 25,0 C 20,20 10,40 -10,45 C -30,50 -40,30 -35,10 C -30,-10 -35,-40 -10,-45 Z" />
+        <!-- L: Left Lateral (More relaxed, rounder, puffier on left) -->
+        <path id="path-L" d="M 5,-48 C -25,-40 -35,-15 -25,10 C -15,35 5,48 20,45 C 30,30 20,10 15,-10 C 10,-30 20,-45 5,-48 Z" />
         <g id="slashes-L">
-          <path d="M -5,-15 Q 5,-5 15,5 M -10,5 Q 0,15 10,25 M -15,25 Q -5,35 5,45" fill="none" stroke="var(--crust-dark)" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M -5,-20 Q -15,0 0,20" fill="none" stroke="var(--crust-dark)" stroke-width="4" stroke-linecap="round"/>
         </g>
 
         <!-- S: Straight, uniform baguette -->
-        <path id="path-S" d="M 0,-55 C 15,-55 15,-20 15,0 C 15,20 15,55 0,55 C -15,55 -15,20 -15,0 C -15,-20 -15,-55 0,-55 Z" />
+        <path id="path-S" d="M -12,-50 C -12,-60 12,-60 12,-50 L 12,50 C 12,60 -12,60 -12,50 Z" />
         <g id="slashes-S">
           <line x1="-5" y1="-30" x2="5" y2="-25" stroke="var(--crust-dark)" stroke-width="3" stroke-linecap="round"/>
           <line x1="-5" y1="-10" x2="5" y2="-5" stroke="var(--crust-dark)" stroke-width="3" stroke-linecap="round"/>
@@ -319,56 +426,61 @@
           <line x1="-5" y1="30" x2="5" y2="35" stroke="var(--crust-dark)" stroke-width="3" stroke-linecap="round"/>
         </g>
 
-        <!-- R: Slender, curved right baguette (distinct from L) -->
-        <path id="path-R" d="M 0,-50 C -20,-40 -25,-20 -20,0 C -15,20 0,40 15,50 C 25,40 20,20 15,0 C 10,-20 20,-40 0,-50 Z" />
+        <!-- R: Right Lateral (More compressed/flattened on inner left edge) -->
+        <path id="path-R" d="M -10,-48 C 20,-50 35,-20 30,0 C 25,20 10,45 -10,48 C -15,25 -10,0 -15,-20 C -20,-40 -15,-45 -10,-48 Z" />
         <g id="slashes-R">
-          <path d="M -5,-25 Q -10,0 5,25" fill="none" stroke="var(--crust-dark)" stroke-width="4" stroke-linecap="round"/>
+          <path d="M 5,-20 Q 15,0 0,20" fill="none" stroke="var(--crust-dark)" stroke-width="4" stroke-linecap="round"/>
         </g>
 
-        <!-- D: Prone, squashed flat ciabatta -->
-        <path id="path-D" d="M 0,-15 C 30,-15 45,-5 45,0 C 45,5 30,15 0,15 C -30,15 -45,5 -45,0 C -45,-5 -30,-15 0,-15 Z" />
+        <!-- D: Prone (More compressed, flatter, wider ciabatta) -->
+        <path id="path-D" d="M -28,-18 C -28,-30 28,-30 28,-18 L 28,18 C 28,30 -28,30 -28,18 Z" />
         <g id="slashes-D">
-          <circle cx="-20" cy="-2" r="2.5" fill="var(--crust-dark)"/>
-          <circle cx="20" cy="2" r="2.5" fill="var(--crust-dark)"/>
+          <circle cx="-15" cy="-2" r="2.5" fill="var(--crust-dark)"/>
+          <circle cx="15" cy="2" r="2.5" fill="var(--crust-dark)"/>
           <circle cx="-5" cy="5" r="2" fill="var(--crust-dark)"/>
           <circle cx="5" cy="-5" r="2" fill="var(--crust-dark)"/>
         </g>
 
-        <!-- ANATOMICAL STICK FIGURES -->
-        <!-- L: Left Lateral -->
+        <!-- ANATOMICAL STICK FIGURES (SWAPPED L & R) -->
+        <!-- L: Left Lateral (Knees point RIGHT) -->
         <g id="stick-L">
-          <circle cx="-15" cy="-20" r="10"/> <!-- Head -->
-          <path d="M -10,-10 C -5,10 0,25 -10,40" /> <!-- Spine curve -->
-          <path d="M -10,0 L -25,10 L -20,20" /> <!-- Arm tuck -->
-          <path d="M -10,40 L 10,45 L 0,65 M -10,40 L 5,50 L -5,70" /> <!-- Legs stacked -->
+          <circle cx="15" cy="-20" r="10"/>
+          <path d="M 10,-10 C 5,10 0,25 10,40" /> 
+          <path d="M 10,0 L 25,10 L 20,20" /> 
+          <path d="M 10,40 L -10,45 L 0,65 M 10,40 L -5,50 L 5,70" /> 
         </g>
 
         <!-- S: Supine -->
         <g id="stick-S">
           <circle cx="0" cy="-25" r="10"/>
-          <path d="M 0,-15 L 0,35" /> <!-- Straight spine -->
-          <path d="M 0,-5 L 15,10 L 5,25 M 0,-5 L -15,10 L -5,25" /> <!-- Arms resting on stomach -->
-          <path d="M 0,35 L 10,75 M 0,35 L -10,75" /> <!-- Straight legs -->
+          <path d="M 0,-15 L 0,35" /> 
+          <path d="M 0,-5 L 15,10 L 5,25 M 0,-5 L -15,10 L -5,25" stroke-linejoin="round"/>
+          <path d="M 0,35 L 10,75 M 0,35 L -10,75" /> 
         </g>
 
-        <!-- R: Right Lateral (Mirrored/distinct from L) -->
+        <!-- R: Right Lateral (Knees point LEFT) -->
         <g id="stick-R">
-          <circle cx="15" cy="-20" r="10"/>
-          <path d="M 10,-10 C 5,10 0,25 10,40" />
-          <path d="M 10,0 L 25,10 L 20,20" /> 
-          <path d="M 10,40 L -10,45 L 0,65 M 10,40 L -5,50 L 5,70" />
+          <circle cx="-15" cy="-20" r="10"/>
+          <path d="M -10,-10 C -5,10 0,25 -10,40" /> 
+          <path d="M -10,0 L -25,10 L -20,20" /> 
+          <path d="M -10,40 L 10,45 L 0,65 M -10,40 L 5,50 L -5,70" /> 
         </g>
 
         <!-- D: Prone -->
         <g id="stick-D">
-          <ellipse cx="0" cy="-25" rx="10" ry="8" transform="rotate(20 0 -25)"/> <!-- Head turned -->
-          <path d="M 0,-15 C -2,5 -2,20 0,40" /> <!-- Flat spine -->
-          <path d="M 0,-5 L -20,-15 L -20,-30 M 0,-5 L 20,-15 L 20,-30" /> <!-- Arms up under pillow -->
-          <path d="M 0,40 L -15,70 L -15,80 M 0,40 L 15,70 L 15,80" /> <!-- Legs sprawled -->
+          <ellipse cx="0" cy="-25" rx="10" ry="8" transform="rotate(20 0 -25)"/> 
+          <path d="M 0,-15 C -2,5 -2,20 0,40" /> 
+          <path d="M 0,-5 L -20,-15 L -20,-30 M 0,-5 L 20,-15 L 20,-30" /> 
+          <path d="M 0,40 L -15,70 L -15,80 M 0,40 L 15,70 L 15,80" stroke-linejoin="round"/> 
         </g>
 
         <g id="missed-flour">
           <circle cx="0" cy="-25" r="2" fill="#fff" opacity="0.7"/><circle cx="15" cy="-20" r="1.5" fill="#fff" opacity="0.5"/><circle cx="25" cy="-5" r="2" fill="#fff" opacity="0.8"/><circle cx="20" cy="15" r="1" fill="#fff" opacity="0.6"/><circle cx="5" cy="25" r="2.5" fill="#fff" opacity="0.4"/><circle cx="-10" cy="22" r="1.5" fill="#fff" opacity="0.9"/><circle cx="-25" cy="10" r="2" fill="#fff" opacity="0.5"/><circle cx="-22" cy="-10" r="1" fill="#fff" opacity="0.7"/><circle cx="-10" cy="-20" r="2" fill="#fff" opacity="0.6"/>
+        </g>
+
+        <g id="missed-cross">
+          <line x1="-20" y1="-20" x2="20" y2="20" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+          <line x1="20" y1="-20" x2="-20" y2="20" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
         </g>
       </defs>
 
@@ -376,7 +488,7 @@
       <rect x="90" y="40" width="820" height="1220" rx="45" fill="var(--tray-outer)" />
       <rect x="110" y="60" width="780" height="1180" rx="35" fill="var(--tray-inner)" />
       
-      <!-- Styled Parchment Paper with Wavy/Crinkled Edges & Shadow -->
+      <!-- Styled Parchment Paper -->
       <g filter="url(#parchment-shadow)">
         <path d="M 100,70 Q 150,50 250,65 T 450,55 T 650,70 T 880,50 L 890,1210 Q 750,1230 550,1200 T 300,1230 T 110,1210 Z" fill="rgba(255,255,255,0.08)" />
       </g>
@@ -400,49 +512,60 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
   
   <script>
-    // 1. LANDING SCREEN LOGIC
+    // 1. LANDING & OUTRO SCREEN LOGIC
     document.getElementById('start-btn').addEventListener('click', () => {
       const landing = document.getElementById('landing-screen');
       landing.style.opacity = '0';
       setTimeout(() => landing.style.visibility = 'hidden', 1000);
     });
 
+    const outroScreen = document.getElementById('outro-screen');
+    document.getElementById('exit-btn').addEventListener('click', () => {
+      outroScreen.style.visibility = 'visible';
+      outroScreen.style.opacity = '1';
+    });
+    document.getElementById('return-btn').addEventListener('click', () => {
+      outroScreen.style.opacity = '0';
+      setTimeout(() => outroScreen.style.visibility = 'hidden', 800);
+    });
+
     // 2. DATA & MEDICAL INSIGHTS 
     const sequence = ["R", "L", "S", "D", "L", "L", "S", "X", "X", "R", "R", "L", "R", "L", "L", "S", "D", "X", "L", "S", "L", "R", "S", "L", "S"];
     
     const qualities = {
-      "L": { rate: "1/4", status: "buy", badge: "BUY THIS BREAD", crumb: "Open, irregular (Excellent airflow)" },
-      "S": { rate: "2/4", status: "buy", badge: "BUY THIS BREAD", crumb: "Uniform, tight grid (Stable)" },
-      "R": { rate: "3/4", status: "caution", badge: "CONSUME CAUTIOUSLY", crumb: "Moderately contained" },
-      "D": { rate: "4/4", status: "nobuy", badge: "DO NOT BUY", crumb: "Dense, compressed (Restricted)" }
+      "L": { rate: "★★★★★", status: "buy", crumb: "Open, irregular (Excellent airflow)", med: "Supports digestion, circulation, & spinal alignment." },
+      "S": { rate: "★★★★☆", status: "buy", crumb: "Uniform, tight grid (Stable)", med: "Promotes neutral alignment & even weight distribution." },
+      "R": { rate: "★★★☆☆", status: "caution", crumb: "Moderately contained", med: "Provides lateral support with slight internal compression." },
+      "D": { rate: "★★☆☆☆", status: "nobuy", crumb: "Dense, compressed (Restricted)", med: "May cause neck strain, chest compression, & restricted breathing." },
+      "X": { rate: "☆☆☆☆☆", status: "missed", crumb: "Flour outline only", med: "Observation not possible (subject or observer absent)." }
     };
 
     const insights = {
-      1: { term: "Right lateral decubitus", text: "This bread reduces pressure on the heart but may cause stomach acid to flow back, risking heartburn. Ergonomically sound for the spine only if the knees are supported." },
-      2: { term: "Left lateral decubitus", text: "This bread improves blood circulation to the heart and is highly efficient for lymphatic drainage and gastric emptying. A superior physiological choice." },
-      3: { term: "Supine", text: "This bread keeps your spine perfectly neutral, avoiding neck pain and facial wrinkles, though it frequently exacerbates snoring or sleep apnea." },
-      4: { term: "Prone", text: "This bread forces the neck into a rotated position and flattens the natural spinal curve. It may make your lower back and cervical spine hurt over time." },
-      5: { term: "Left lateral decubitus", text: "Returning to the most medically efficient position for the gastrointestinal tract, naturally preventing acid reflux while resting." },
-      6: { term: "Left lateral decubitus", text: "Consistent left-side sleeping actively aids the spleen in filtering toxins. The body is settling into its physiological optimum." },
-      7: { term: "Supine", text: "Supine alignment evenly distributes body weight, reducing localized pressure sores. Excellent for joint recovery." },
-      8: { term: "Missed Observation", text: "Missed: Subject out of town. No data." },
-      9: { term: "Missed Observation", text: "Missed: Subject out of town. No data." },
-      10: { term: "Right lateral decubitus", text: "Right-side positioning lowers sympathetic nervous system activity, but may lightly compress the right lung." },
-      11: { term: "Right lateral decubitus", text: "Continued right lateral posture. Safe for the cardiovascular system, but prolonged pressure on the right hip is noted." },
-      12: { term: "Left lateral decubitus", text: "A return to the left side, optimizing the glymphatic system which clears waste from the brain during sleep." },
-      13: { term: "Right lateral decubitus", text: "The final occurrence of the right lateral position. The body shifts away from potential digestive restriction." },
-      14: { term: "Left lateral decubitus", text: "Optimal blood flow to the uterus and kidneys is maintained in this posture." },
-      15: { term: "Left lateral decubitus", text: "Habitual left lateral sleeping is associated with the lowest overall risk of sleep-disordered breathing." },
-      16: { term: "Supine", text: "The spine rests in complete decompression. However, gravity pulls the tongue downward, narrowing the airway." },
-      17: { term: "Prone", text: "A rare return to prone. This posture dangerously restricts chest expansion, leading to shallower breathing." },
-      18: { term: "Missed Observation", text: "Missed: Observer absent. No data." },
-      19: { term: "Left lateral decubitus", text: "Resuming the left lateral posture. The heart pumps blood downhill into the descending aorta, reducing cardiac workload." },
-      20: { term: "Supine", text: "Supine sleep prevents acne breakouts by keeping the face clear of pillows, while maintaining skeletal symmetry." },
-      21: { term: "Left lateral decubitus", text: "The stomach and pancreas hang naturally, allowing enzymatic processes to continue unhindered." },
-      22: { term: "Right lateral decubitus", text: "A brief anomaly. Right side sleep is generally recommended only for those with specific heart conditions." },
-      23: { term: "Supine", text: "The cervical spine rests without torque, minimizing morning tension headaches." },
-      24: { term: "Left lateral decubitus", text: "Maximum lymphatic and digestive efficiency is secured for the penultimate night." },
-      25: { term: "Supine", text: "The study concludes with complete anatomical openness. The spine is unburdened." }
+      1: { term: "Right lateral decubitus", text: "First morning of observation. Body faces the room, open to what's coming." },
+      2: { term: "Left lateral decubitus", text: "Settles leftward. The body finds its default early." },
+      3: { term: "Supine", text: "Supine — open, still. A neutral day. Nothing pressing yet." },
+      4: { term: "Prone", text: "Face down. Academic deadline. Body carrying the pressure." },
+      5: { term: "Left lateral decubitus", text: "Returns home. Left side — the reset after strain." },
+      6: { term: "Left lateral decubitus", text: "Two Lefts in a row. The body doubles down on comfort." },
+      7: { term: "Supine", text: "Supine again — a pause between pressures. The body momentarily open." },
+      8: { term: "Missed Observation", text: "She was travelling. The observation breaks. The dough unattended." },
+      9: { term: "Missed Observation", text: "Still away. Two days of silence in the record." },
+      10: { term: "Right lateral decubitus", text: "First morning back. Body reaches rightward — toward the familiar room." },
+      11: { term: "Right lateral decubitus", text: "Right again. Two mornings of reorientation after absence." },
+      12: { term: "Left lateral decubitus", text: "Finds left. Home reclaimed after disruption." },
+      13: { term: "Right lateral decubitus", text: "Turns right once more — semester picks up, something unsettled." },
+      14: { term: "Left lateral decubitus", text: "Settles. The week finds its rhythm." },
+      15: { term: "Left lateral decubitus", text: "Left again. The body's longest streak — comfort, habit, ease." },
+      16: { term: "Supine", text: "Supine between two Left clusters. The body taking a breath." },
+      17: { term: "Prone", text: "Face down. Second prone of the study. Submission week. Densest crumb." },
+      18: { term: "Missed Observation", text: "Observer absent. The hardest morning to have missed — right after the prone." },
+      19: { term: "Left lateral decubitus", text: "Returns directly to Left. No seeking, no detour. The default is established." },
+      20: { term: "Supine", text: "Open, supine. End of term pressure beginning to lift." },
+      21: { term: "Left lateral decubitus", text: "Left holds. Comfortable. Familiar. Unhurried." },
+      22: { term: "Right lateral decubitus", text: "Right appears once more — the only Right in the final stretch." },
+      23: { term: "Supine", text: "Supine. The body spreading out. The semester loosening." },
+      24: { term: "Left lateral decubitus", text: "Home position. Quiet morning. No pressure recorded." },
+      25: { term: "Supine", text: "The final morning. Open, flat, facing up. The body exhaling." }
     };
 
     const circlePath = document.getElementById('path-C').getAttribute('d');
@@ -452,9 +575,6 @@
       let html = "";
       const addPore = (cx, cy, r, opac) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#b06211" opacity="${opac}"/>`;
       
-      // Because we use a clipPath matching the bread's exact outline, 
-      // we can scatter pores wildly across a wide bounding box and they will 
-      // trim perfectly to the crust's inner edge.
       if (type === 'L') {
         for(let i=0; i<40; i++) {
           html += addPore((Math.random()*100)-50, (Math.random()*100)-50, 2 + Math.random()*8, 0.7 + Math.random()*0.3);
@@ -471,7 +591,8 @@
         }
       } else if (type === 'D') {
         for(let i=0; i<80; i++) {
-          html += addPore((Math.random()*100)-50, (Math.random()*60)-30, 0.5 + Math.random()*1.5, 0.5 + Math.random()*0.5);
+          // Keep pores tightly constrained to the squashed D bounds
+          html += addPore((Math.random()*100)-50, (Math.random()*30)-15, 0.5 + Math.random()*1.5, 0.5 + Math.random()*0.5);
         }
       }
       return html;
@@ -502,14 +623,15 @@
       loafGroup.setAttribute("transform", `translate(${cx}, ${cy})`);
       loafGroup.dataset.day = day; loafGroup.dataset.type = type;
 
+      loafGroup.setAttribute("class", "loaf-group interactive");
+
       if (type === "X") {
-        loafGroup.setAttribute("class", "loaf-group missed");
         loafGroup.innerHTML = `
+          <rect x="-50" y="-60" width="100" height="120" fill="transparent" pointer-events="all" />
           <g class="missed-target" style="opacity: 0;"><use href="#missed-flour" /></g>
           <path class="dough-morph" d="${circlePath}" fill="var(--dough-color)" filter="url(#shadow)" />
         `;
       } else {
-        loafGroup.setAttribute("class", "loaf-group interactive");
         loafGroup.innerHTML = `
           <rect x="-50" y="-60" width="100" height="120" fill="transparent" pointer-events="all" />
           <g class="morph-container" filter="url(#shadow)">
@@ -541,16 +663,17 @@
         document.querySelectorAll('.loaf-group.interactive').forEach((g, i) => {
           const type = g.dataset.type;
           const morphPath = g.querySelector('.dough-morph');
-          const slashes = g.querySelector('.slashes-morph');
-          const targetPath = document.getElementById(`path-${type}`).getAttribute('d');
-
-          gsap.to(morphPath, { attr: { d: targetPath }, fill: "var(--crust-color)", duration: 2.5, delay: i * 0.05, ease: "power2.inOut" });
-          gsap.to(slashes, { opacity: 1, duration: 1, delay: 1.5 + (i * 0.05) });
-        });
-
-        document.querySelectorAll('.loaf-group.missed').forEach(g => {
-          gsap.to(g.querySelector('.dough-morph'), { opacity: 0, scale: 0.5, duration: 2, ease: "power1.in" });
-          gsap.to(g.querySelector('.missed-target'), { opacity: 1, duration: 2, delay: 1 });
+          
+          if (type !== 'X') {
+            const slashes = g.querySelector('.slashes-morph');
+            const targetPath = document.getElementById(`path-${type}`).getAttribute('d');
+            gsap.to(morphPath, { attr: { d: targetPath }, fill: "var(--crust-color)", duration: 2.5, delay: i * 0.05, ease: "power2.inOut" });
+            gsap.to(slashes, { opacity: 1, duration: 1, delay: 1.5 + (i * 0.05) });
+          } else {
+            const missedTarget = g.querySelector('.missed-target');
+            gsap.to(morphPath, { opacity: 0, scale: 0.5, duration: 2, ease: "power1.in" });
+            gsap.to(missedTarget, { opacity: 1, duration: 2, delay: 1 });
+          }
         });
 
         setTimeout(() => isAnimating = false, 3500);
@@ -559,23 +682,25 @@
         toggleText.textContent = "REST / PROVE (NIGHT MODE)";
         
         document.querySelectorAll('.loaf-group.interactive').forEach(g => {
+          const type = g.dataset.type;
           const morphPath = g.querySelector('.dough-morph');
-          const slashes = g.querySelector('.slashes-morph');
           
-          gsap.to(morphPath, { attr: { d: circlePath }, fill: "var(--dough-color)", duration: 2, ease: "power2.inOut" });
-          gsap.to(slashes, { opacity: 0, duration: 1 });
-        });
-
-        document.querySelectorAll('.loaf-group.missed').forEach(g => {
-          gsap.to(g.querySelector('.dough-morph'), { opacity: 1, scale: 1, duration: 2, ease: "power2.out" });
-          gsap.to(g.querySelector('.missed-target'), { opacity: 0, duration: 1 });
+          if (type !== 'X') {
+            const slashes = g.querySelector('.slashes-morph');
+            gsap.to(morphPath, { attr: { d: circlePath }, fill: "var(--dough-color)", duration: 2, ease: "power2.inOut" });
+            gsap.to(slashes, { opacity: 0, duration: 1 });
+          } else {
+            const missedTarget = g.querySelector('.missed-target');
+            gsap.to(morphPath, { opacity: 1, scale: 1, duration: 2, ease: "power2.out" });
+            gsap.to(missedTarget, { opacity: 0, duration: 1 });
+          }
         });
 
         setTimeout(() => isAnimating = false, 2500);
       }
     });
 
-    // 6. MACRO ZOOM MODAL & BURGER BUN SPLIT
+    // 6. MACRO ZOOM MODAL
     const zoomModal = document.getElementById('zoom-modal');
     const zoomCloseBtn = document.getElementById('zoom-close');
     
@@ -590,6 +715,7 @@
     const ziTerm = document.getElementById('zi-term-text');
     const ziCrumb = document.getElementById('zi-crumb-text');
     const ziDesc = document.getElementById('zi-desc-text');
+    const ziMedical = document.getElementById('zi-medical-text');
     const ziRatingBox = document.getElementById('zi-rating-box');
     const ziRatingVal = document.getElementById('zi-rating-val');
     const ziStickSvg = document.getElementById('zi-stick-svg');
@@ -598,27 +724,38 @@
 
     document.querySelectorAll('.loaf-group.interactive').forEach(loaf => {
       loaf.addEventListener('click', () => {
-        if(isAnimating) return; 
+        if(isAnimating || !isProved) return; 
 
         const day = loaf.dataset.day;
         const type = loaf.dataset.type;
         const data = insights[day];
         const qual = qualities[type];
-        const exactPath = document.getElementById(`path-${type}`).getAttribute('d');
 
-        // Update High-Fi Paths & Clipping
-        mcPath.setAttribute('d', exactPath);
-        mlPath.setAttribute('d', exactPath);
-        poreClipPath.setAttribute('d', exactPath); // Mask pores perfectly
-        mlSlashes.innerHTML = document.getElementById(`slashes-${type}`).innerHTML;
-        mcPores.innerHTML = generateCrumb(type);
+        if (type !== 'X') {
+            const exactPath = document.getElementById(`path-${type}`).getAttribute('d');
+            mcPath.setAttribute('d', exactPath);
+            mlPath.setAttribute('d', exactPath);
+            poreClipPath.setAttribute('d', exactPath); 
+            mlSlashes.innerHTML = document.getElementById(`slashes-${type}`).innerHTML;
+            mcPores.innerHTML = generateCrumb(type);
+            mcPath.style.display = 'block';
+            mlPath.style.display = 'block';
+            crustLid.style.display = 'block';
+        } else {
+            mcPath.style.display = 'none';
+            mlPath.style.display = 'none';
+            mcPores.innerHTML = '';
+            mlSlashes.innerHTML = document.getElementById(`missed-cross`).innerHTML;
+            crustLid.style.display = 'block'; 
+        }
 
-        // Update Data
+        // Apply Data Updates
         ziDay.textContent = `DAY ${day.padStart(2, '0')}`;
         ziTerm.textContent = data.term;
         ziDesc.textContent = data.text;
-        ziCrumb.textContent = `CRUMB: ${qual.crumb}`;
-        ziRatingVal.textContent = `${qual.rate} - ${qual.badge}`;
+        ziCrumb.textContent = qual.crumb;
+        ziMedical.textContent = qual.med;
+        ziRatingVal.textContent = qual.rate;
         ziRatingBox.className = `rating-badge ${qual.status}`;
         ziStickSvg.innerHTML = `<use href="#stick-${type}" />`;
 
@@ -629,9 +766,13 @@
         
         splitTimeline = gsap.timeline();
         splitTimeline
-          .fromTo("#macro-bread-svg", { scale: 0.5, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.8, ease: "power3.out" })
-          .to(crustLid, { y: -90, scale: 1.05, duration: 1.2, ease: "power2.inOut" }, "+=0.2")
-          .fromTo("#zoom-info-panel > *", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.1, ease: "power2.out"}, "-=1");
+          .fromTo("#macro-bread-svg", { scale: 0.5, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.8, ease: "power3.out" });
+          
+        if (type !== 'X') {
+            splitTimeline.to(crustLid, { y: -90, scale: 1.05, duration: 1.2, ease: "power2.inOut" }, "+=0.2");
+        }
+
+        splitTimeline.fromTo("#zoom-info-panel > *", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.1, ease: "power2.out"}, "-=1");
       });
     });
 
